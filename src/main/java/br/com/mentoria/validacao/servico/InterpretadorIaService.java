@@ -54,7 +54,12 @@ public class InterpretadorIaService {
             return extrairLocal(texto);
         }
         String original = texto == null ? "" : texto;
-        JsonNode campos = json.readTree(chamarOpenAi(Cpf.mascarar(original)));
+        return combinar(chamarOpenAi(Cpf.mascarar(original)), original);
+    }
+
+    /** Junta o JSON devolvido pela IA com a leitura local: CPF sempre local, campo da IA so se estiver no texto. */
+    DadosComprovante combinar(String respostaIa, String original) throws IOException {
+        JsonNode campos = json.readTree(respostaIa);
         DadosComprovante local = extrator.extrair(original);
         // o que a IA nao devolver (ou devolver fora do texto) fica com a leitura local
         return new DadosComprovante(

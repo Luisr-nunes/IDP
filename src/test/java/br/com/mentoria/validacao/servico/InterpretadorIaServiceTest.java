@@ -48,6 +48,29 @@ class InterpretadorIaServiceTest {
     }
 
     @Test
+    void respostaDaIaSoValeSeEstaNoTextoEOCpfSempreELocal() throws IOException {
+        var ia = new InterpretadorIaService("chave-de-teste", new ExtratorTexto());
+        // a IA "alucina" o nome e devolve data invalida: ficam os valores lidos no texto
+        DadosComprovante dados = ia.combinar("""
+                {"nome":"Maria Souza","endereco":"Rua das Flores, 150","cidade":"Guanambi - BA",
+                 "dataEmissao":"31/02/2026","cpf":"111.111.111-11"}""", TEXTO);
+
+        assertEquals("Joao da Silva", dados.nome());
+        assertEquals("529.982.247-25", dados.cpf());
+        assertEquals("Rua das Flores, 150", dados.endereco());
+        assertEquals(LocalDate.of(2026, 8, 10), dados.dataEmissao());
+    }
+
+    @Test
+    void respostaVaziaOuSemCamposDaIaCaiNaLeituraLocal() throws IOException {
+        var ia = new InterpretadorIaService("chave-de-teste", new ExtratorTexto());
+        DadosComprovante esperado = new ExtratorTexto().extrair(TEXTO);
+
+        assertEquals(esperado, ia.combinar("{}", TEXTO));
+        assertEquals(esperado, ia.combinar("{\"nome\":\"  \",\"cidade\":42,\"dataEmissao\":null}", TEXTO));
+    }
+
+    @Test
     void semChaveETextoVazioNaoFalha() throws IOException {
         DadosComprovante dados = new InterpretadorIaService("", new ExtratorTexto()).interpretar(null);
 
