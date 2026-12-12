@@ -1,0 +1,3 @@
+10049	IGNORE	(Non-Storable Content: no-store e proposital nas respostas com dados pessoais)
+100001	IGNORE	(Unexpected Content-Type: a raiz serve a tela HTML, nao a API)
+10106	IGNORE	(HTTP Only Site: o scan roda contra o app local; em producao o TLS fica no proxy da hospedagem)
