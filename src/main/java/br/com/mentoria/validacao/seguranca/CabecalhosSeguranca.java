@@ -31,6 +31,7 @@ public class CabecalhosSeguranca extends OncePerRequestFilter {
         response.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
         response.setHeader("Cross-Origin-Opener-Policy", "same-origin");
         response.setHeader("Cross-Origin-Resource-Policy", "same-origin");
+        response.setHeader("Cross-Origin-Embedder-Policy", "require-corp");
         if (request.getRequestURI().startsWith("/api/")) {
             // respostas da API podem ter dados pessoais: nada fica no cache do navegador ou de proxies
             response.setHeader("Cache-Control", "no-store");
