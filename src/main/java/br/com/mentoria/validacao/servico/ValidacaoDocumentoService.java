@@ -4,6 +4,7 @@ import br.com.mentoria.validacao.api.ValidacaoRequest;
 import br.com.mentoria.validacao.api.ValidacaoResponse;
 import br.com.mentoria.validacao.api.DocumentoIdentificacao;
 import br.com.mentoria.validacao.api.RegistroBanco;
+import br.com.mentoria.validacao.api.ResumoValidacoes;
 import br.com.mentoria.validacao.dominio.DadosGuardados;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
@@ -149,6 +150,13 @@ public class ValidacaoDocumentoService {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
+    }
+
+    /** Totais por status de todas as validacoes gravadas. */
+    public ResumoValidacoes resumo() {
+        return ResumoValidacoes.de(registros.countByStatus(StatusValidacao.APROVADO),
+                registros.countByStatus(StatusValidacao.REPROVADO),
+                registros.countByStatus(StatusValidacao.REVISAO_MANUAL));
     }
 
     /** As 20 validacoes mais recentes, para o historico da tela. */

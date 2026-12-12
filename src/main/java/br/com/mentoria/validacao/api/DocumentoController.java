@@ -61,6 +61,12 @@ public class DocumentoController {
         return service.listarRecentes();
     }
 
+    /** Totais por status para o painel da tela principal (sem dados pessoais). */
+    @GetMapping("/resumo")
+    public ResumoValidacoes resumo() {
+        return service.resumo();
+    }
+
     /** O analista aprova ou reprova um documento em revisao manual (409 se ele nao estiver em revisao). */
     @PostMapping("/{id}/revisao")
     public ResponseEntity<ValidacaoRegistro> revisar(@PathVariable Long id, @Valid @RequestBody RevisaoRequest revisao) {

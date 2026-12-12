@@ -1,5 +1,5 @@
 'use strict';
-// Todo dado vindo da API entra na tela via textContent (nunca innerHTML), para nao abrir brecha de XSS.
+// Cada dado vindo da API entra na tela via textContent (nunca innerHTML), para nao abrir brecha de XSS.
 
 const STATUS = { APROVADO: 'Aprovado', REPROVADO: 'Reprovado', REVISAO_MANUAL: 'Revisão manual' };
 const CAMPOS_COMPROVANTE = [['nome', 'Nome'], ['cpf', 'CPF'], ['endereco', 'Endereço'], ['cidade', 'Cidade'],

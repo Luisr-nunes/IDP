@@ -1,0 +1,59 @@
+name: Seguranca
+
+# Semanal (segunda, 06:00 BRT), em todo PR e sob demanda: segredos no historico (gitleaks)
+# e DAST com OWASP ZAP contra o app rodando (scan passivo da tela e ativo da API).
+on:
+  schedule:
+    - cron: '0 9 * * 1'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  segredos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: gitleaks no historico inteiro
+        run: |
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:latest \
+            detect --source /repo --redact --no-banner --exit-code 1
+
+  dast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Build
+        run: ./mvnw -B -q package -DskipTests
+      - name: Sobe o app
+        run: |
+          nohup java -jar target/validacao-documentos-*.jar > app.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:8080/robots.txt && break; sleep 2; done
+          curl -sf http://localhost:8080/api/documentos/resumo
+      - name: ZAP baseline (tela, passivo)
+        run: |
+          chmod a+rwx .zap
+          docker run --rm --network host -v "$PWD/.zap:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable \
+            zap-baseline.py -t http://localhost:8080 -c regras.tsv -r zap-baseline.html
+      - name: ZAP API scan (API, ataque ativo)
+        if: always()
+        run: |
+          docker run --rm --network host -v "$PWD/.zap:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable \
+            zap-api-scan.py -t /zap/wrk/openapi.yaml -f openapi -O http://localhost:8080 -c regras.tsv -r zap-api.html
+      - name: Relatorios
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorios-zap
+          path: |
+            .zap/*.html
+            app.log

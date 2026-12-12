@@ -3,127 +3,198 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Validação de documentos</title>
+    <meta name="description" content="IDP: validação inteligente de comprovante de residência, RG e CNH com OCR, IA e regras de negócio.">
+    <title>Validação de documentos | IDP</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<nav class="nav" aria-label="Telas">
-    <a href="/" class="nav-item ativo" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="m9 14 2 2 4-4"/></svg>Validação</a>
-    <a href="/banco.html" class="nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>Banco de Dados</a>
-</nav>
-<main class="pagina">
-    <header class="cabecalho">
-        <svg class="icone-titulo" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="m9 14 2 2 4-4"/></svg>
-        <h1>Validação de documentos</h1>
-        <p class="sub">Envie o comprovante de residência e, se quiser, o RG ou a CNH do titular. O sistema lê o texto, extrai os dados, aplica as regras e guarda o resultado.</p>
-    </header>
-
-    <section class="bloco" aria-labelledby="t-envio">
-        <h2 id="t-envio">Documentos</h2>
-        <div class="docs">
-            <div class="doc" data-doc="comprovante">
-                <div class="doc-topo">
-                    <h3>Comprovante de residência</h3>
-                    <span class="obrigatorio">obrigatório</span>
-                </div>
-                <div class="abas" role="tablist">
-                    <button type="button" role="tab" class="aba ativa" data-aba="arquivo" aria-selected="true">Arquivo</button>
-                    <button type="button" role="tab" class="aba" data-aba="texto" aria-selected="false">Texto</button>
-                </div>
-                <label class="soltar" data-painel="arquivo">
-                    <input type="file" accept="application/pdf,image/png,image/jpeg" hidden>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M5 20h14"/></svg>
-                    <span class="soltar-texto">Arraste ou clique para escolher</span>
-                    <span class="soltar-dica">PDF, PNG ou JPG até 5 MB</span>
-                </label>
-                <textarea data-painel="texto" hidden rows="7" placeholder="Cole aqui o texto do comprovante"></textarea>
-            </div>
-
-            <div class="doc" data-doc="identificacao">
-                <div class="doc-topo">
-                    <h3>RG ou CNH</h3>
-                    <span class="opcional">opcional</span>
-                </div>
-                <div class="abas" role="tablist">
-                    <button type="button" role="tab" class="aba ativa" data-aba="arquivo" aria-selected="true">Arquivo</button>
-                    <button type="button" role="tab" class="aba" data-aba="texto" aria-selected="false">Texto</button>
-                </div>
-                <label class="soltar" data-painel="arquivo">
-                    <input type="file" accept="application/pdf,image/png,image/jpeg" hidden>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.8-1.5 1.8-2 3-2s2.2.5 3 2"/><path d="M14 10h4M14 13h3"/></svg>
-                    <span class="soltar-texto">Arraste ou clique para escolher</span>
-                    <span class="soltar-dica">Usado para conferir nome, CPF e validade</span>
-                </label>
-                <textarea data-painel="texto" hidden rows="7" placeholder="Cole aqui o texto do RG ou da CNH"></textarea>
-            </div>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<div class="app">
+    <aside class="lateral">
+        <a class="marca" href="/">
+            <span class="marca-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="m9 14 2 2 4-4"/></svg></span>
+            <span><span class="marca-nome">IDP</span><span class="marca-sub">Validação inteligente</span></span>
+        </a>
+        <nav class="nav" aria-label="Telas">
+            <span class="nav-titulo">Análise</span>
+            <a href="/" class="nav-item ativo" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="m9 14 2 2 4-4"/></svg>Validação</a>
+            <a href="/banco.html" class="nav-item"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>Banco de Dados</a>
+        </nav>
+        <div class="selo">
+            <div class="selo-topo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>Privacidade (LGPD)</div>
+            <ul>
+                <li>CPF mascarado antes da IA</li>
+                <li>Dados cifrados com AES-256</li>
+                <li>Imagem e texto não são guardados</li>
+            </ul>
         </div>
-        <div class="acoes">
-            <button type="button" id="validar" class="primario">Validar documentos</button>
-            <button type="button" id="exemplo" class="secundario">Usar exemplo</button>
-            <button type="button" id="limpar" class="secundario">Limpar</button>
-        </div>
-        <p id="aviso" class="aviso" role="alert" hidden></p>
-    </section>
+    </aside>
 
-    <section id="resultado" class="bloco" aria-labelledby="t-resultado" hidden>
-        <div class="resultado-topo">
+    <main class="pagina" id="conteudo">
+        <header class="cabecalho">
+            <div class="sobretitulo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>Análise de cadastro</div>
+            <h1>Validação de documentos</h1>
+            <p class="sub">Envie o comprovante de residência e, se quiser, o RG ou a CNH do titular. O sistema lê o documento, extrai os dados, confere com as regras e decide em segundos: aprovado, reprovado ou revisão manual.</p>
+        </header>
+
+        <section class="indicadores" aria-label="Indicadores">
+            <div class="indicador">
+                <div class="indicador-rotulo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>Validações</div>
+                <div class="indicador-valor" id="k-total">0</div>
+                <div class="distribuicao" aria-hidden="true"><span class="d-aprovado" id="d-aprovado"></span><span class="d-revisao" id="d-revisao"></span><span class="d-reprovado" id="d-reprovado"></span></div>
+            </div>
+            <div class="indicador verde">
+                <div class="indicador-rotulo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>Taxa de aprovação</div>
+                <div class="indicador-valor" id="k-taxa">0%</div>
+                <div class="indicador-nota" id="k-aprovados">0 aprovados</div>
+            </div>
+            <div class="indicador amarelo">
+                <div class="indicador-rotulo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Em revisão manual</div>
+                <div class="indicador-valor" id="k-revisao">0</div>
+                <div class="indicador-nota">aguardando o analista</div>
+            </div>
+            <div class="indicador vermelho">
+                <div class="indicador-rotulo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/></svg>Reprovados</div>
+                <div class="indicador-valor" id="k-reprovados">0</div>
+                <div class="indicador-nota">regra de negócio violada</div>
+            </div>
+        </section>
+
+        <section class="bloco" aria-labelledby="t-envio">
+            <h2 id="t-envio">Documentos</h2>
+            <div class="docs">
+                <div class="doc" data-doc="comprovante">
+                    <div class="doc-topo">
+                        <h3>Comprovante de residência</h3>
+                        <span class="obrigatorio">obrigatório</span>
+                    </div>
+                    <div class="abas" role="tablist" aria-label="Forma de envio do comprovante">
+                        <button type="button" role="tab" class="aba ativa" data-aba="arquivo" aria-selected="true">Arquivo</button>
+                        <button type="button" role="tab" class="aba" data-aba="texto" aria-selected="false">Texto</button>
+                    </div>
+                    <label class="soltar" data-painel="arquivo">
+                        <input type="file" accept="application/pdf,image/png,image/jpeg" class="so-leitor" aria-label="Escolher o comprovante de residência">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M5 20h14"/></svg>
+                        <span class="soltar-texto">Arraste ou clique para escolher</span>
+                        <span class="soltar-dica">PDF, PNG ou JPG até 5 MB</span>
+                    </label>
+                    <textarea data-painel="texto" hidden rows="7" aria-label="Texto do comprovante" placeholder="Cole aqui o texto do comprovante"></textarea>
+                </div>
+
+                <div class="doc" data-doc="identificacao">
+                    <div class="doc-topo">
+                        <h3>RG ou CNH</h3>
+                        <span class="opcional">opcional</span>
+                    </div>
+                    <div class="abas" role="tablist" aria-label="Forma de envio do RG ou CNH">
+                        <button type="button" role="tab" class="aba ativa" data-aba="arquivo" aria-selected="true">Arquivo</button>
+                        <button type="button" role="tab" class="aba" data-aba="texto" aria-selected="false">Texto</button>
+                    </div>
+                    <label class="soltar" data-painel="arquivo">
+                        <input type="file" accept="application/pdf,image/png,image/jpeg" class="so-leitor" aria-label="Escolher o RG ou a CNH">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.8-1.5 1.8-2 3-2s2.2.5 3 2"/><path d="M14 10h4M14 13h3"/></svg>
+                        <span class="soltar-texto">Arraste ou clique para escolher</span>
+                        <span class="soltar-dica">Confere nome, CPF e validade com o comprovante</span>
+                    </label>
+                    <textarea data-painel="texto" hidden rows="7" aria-label="Texto do RG ou da CNH" placeholder="Cole aqui o texto do RG ou da CNH"></textarea>
+                </div>
+            </div>
+            <div class="acoes">
+                <button type="button" id="validar" class="primario"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span>Validar documentos</span></button>
+                <button type="button" id="exemplo" class="secundario"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>Usar exemplo</button>
+                <button type="button" id="limpar" class="secundario">Limpar</button>
+                <span class="acoes-dica"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> valida</span>
+            </div>
+            <p id="aviso" class="aviso" role="alert" hidden></p>
+        </section>
+
+        <section class="bloco" aria-labelledby="t-pipeline">
+            <div class="bloco-topo">
+                <h2 id="t-pipeline">Pipeline</h2>
+                <span class="sub" id="pipeline-estado">Cada etapa tem plano B local: o sistema nunca para.</span>
+            </div>
+            <ol id="etapas" class="pipeline" aria-live="polite">
+                <li class="passo" data-passo="1"><div class="passo-topo"><span class="passo-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></span><span class="passo-num">01</span></div><div class="passo-nome">Documento</div><div class="passo-desc">Entrada do PDF ou imagem</div><div class="passo-res"></div></li>
+                <li class="passo" data-passo="2"><div class="passo-topo"><span class="passo-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg></span><span class="passo-num">02</span></div><div class="passo-nome">OpenCV</div><div class="passo-desc">Trata a imagem</div><div class="passo-res"></div></li>
+                <li class="passo" data-passo="3"><div class="passo-topo"><span class="passo-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8h8M7 12h10M7 16h6"/></svg></span><span class="passo-num">03</span></div><div class="passo-nome">OCR</div><div class="passo-desc">Tesseract lê o texto</div><div class="passo-res"></div></li>
+                <li class="passo" data-passo="4"><div class="passo-topo"><span class="passo-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0l1.58 6.14a2 2 0 0 0 1.44 1.44l6.14 1.58a.5.5 0 0 1 0 .96l-6.14 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z"/></svg></span><span class="passo-num">04</span></div><div class="passo-nome">IA</div><div class="passo-desc">Estrutura os dados</div><div class="passo-res"></div></li>
+                <li class="passo" data-passo="5"><div class="passo-topo"><span class="passo-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8M13 12h8M13 18h8"/></svg></span><span class="passo-num">05</span></div><div class="passo-nome">Regras</div><div class="passo-desc">Validação cruzada</div><div class="passo-res"></div></li>
+                <li class="passo" data-passo="6"><div class="passo-topo"><span class="passo-icone"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></span><span class="passo-num">06</span></div><div class="passo-nome">Banco</div><div class="passo-desc">Grava cifrado</div><div class="passo-res"></div></li>
+            </ol>
+        </section>
+
+        <section id="resultado" class="bloco" aria-labelledby="t-resultado" hidden tabindex="-1">
             <h2 id="t-resultado">Resultado</h2>
-            <span id="status" class="tag"></span>
-        </div>
-
-        <h3 class="rotulo">Etapas</h3>
-        <ol id="etapas" class="etapas"></ol>
-
-        <div class="colunas">
-            <div>
-                <h3 class="rotulo">Dados do comprovante</h3>
-                <dl id="dados" class="propriedades"></dl>
+            <div id="veredito" class="veredito">
+                <span class="veredito-icone" id="veredito-icone"></span>
+                <div>
+                    <div class="veredito-titulo" id="status"></div>
+                    <div class="veredito-resumo" id="veredito-resumo"></div>
+                </div>
+                <div class="veredito-placar">
+                    <strong id="placar"></strong>
+                    <span>regras atendidas</span>
+                    <div class="barra-regras" aria-hidden="true"><span id="barra-regras"></span></div>
+                </div>
             </div>
-            <div id="bloco-identificacao" hidden>
-                <h3 class="rotulo" id="t-identificacao">Dados da identificação</h3>
-                <dl id="identificacao" class="propriedades"></dl>
+
+            <div class="colunas">
+                <div>
+                    <h3 class="rotulo">Dados do comprovante</h3>
+                    <div class="cartao"><dl id="dados" class="propriedades"></dl></div>
+                </div>
+                <div id="bloco-identificacao" hidden>
+                    <h3 class="rotulo" id="t-identificacao">Dados da identificação</h3>
+                    <div class="cartao"><dl id="identificacao" class="propriedades"></dl></div>
+                </div>
             </div>
-        </div>
 
-        <h3 class="rotulo">Regras</h3>
-        <ul id="regras" class="regras"></ul>
-        <div id="chamada-revisao" class="chamada" hidden>
-            <span>Este documento precisa de uma decisão do analista.</span>
-            <button type="button" id="abrir-revisao" class="secundario pequeno">Revisar agora</button>
-        </div>
-    </section>
+            <h3 class="rotulo">Regras</h3>
+            <ul id="regras" class="regras"></ul>
+            <div id="chamada-revisao" class="chamada" hidden>
+                <span>Este documento precisa de uma decisão do analista.</span>
+                <button type="button" id="abrir-revisao" class="secundario pequeno">Revisar agora</button>
+            </div>
+        </section>
 
-    <section id="revisao" class="bloco" aria-labelledby="t-revisao" hidden>
-        <h2 id="t-revisao">Revisão manual</h2>
-        <p class="sub">O sistema não conseguiu ler todos os campos com segurança. Confira o documento original e registre a decisão.</p>
-        <p id="revisao-doc" class="revisao-doc"></p>
-        <label class="campo-rotulo" for="motivo">Motivo da decisão</label>
-        <textarea id="motivo" rows="3" maxlength="500" placeholder="Ex.: conferi o endereço no documento original"></textarea>
-        <div class="acoes">
-            <button type="button" id="aprovar" class="primario">Aprovar</button>
-            <button type="button" id="reprovar" class="perigo">Reprovar</button>
-            <button type="button" id="cancelar-revisao" class="secundario">Cancelar</button>
-        </div>
-        <p id="aviso-revisao" class="aviso" role="alert" hidden></p>
-    </section>
+        <section id="revisao" class="bloco" aria-labelledby="t-revisao" hidden>
+            <h2 id="t-revisao">Revisão manual</h2>
+            <p class="sub">O sistema não conseguiu ler todos os campos com segurança. Confira o documento original e registre a decisão.</p>
+            <p id="revisao-doc" class="revisao-doc"></p>
+            <label class="campo-rotulo" for="motivo">Motivo da decisão</label>
+            <textarea id="motivo" rows="3" maxlength="500" placeholder="Ex.: conferi o endereço no documento original"></textarea>
+            <div class="acoes">
+                <button type="button" id="aprovar" class="primario">Aprovar</button>
+                <button type="button" id="reprovar" class="perigo">Reprovar</button>
+                <button type="button" id="cancelar-revisao" class="secundario">Cancelar</button>
+            </div>
+            <p id="aviso-revisao" class="aviso" role="alert" hidden></p>
+        </section>
 
-    <section class="bloco" aria-labelledby="t-historico">
-        <div class="resultado-topo">
-            <h2 id="t-historico">Histórico</h2>
-            <button type="button" id="atualizar" class="secundario pequeno">Atualizar</button>
-        </div>
-        <p class="sub">Últimas 20 validações. Só o resultado é guardado: o texto e os dados pessoais dos documentos não ficam salvos. Documentos em revisão manual podem ser decididos aqui.</p>
-        <div class="tabela-rolagem">
-            <table class="tabela">
-                <thead><tr><th>#</th><th>Arquivo</th><th>Status</th><th>Pendências</th><th>Quando</th><th></th></tr></thead>
-                <tbody id="historico"></tbody>
-            </table>
-        </div>
-    </section>
-</main>
+        <section class="bloco" aria-labelledby="t-historico">
+            <div class="bloco-topo">
+                <h2 id="t-historico">Histórico</h2>
+                <button type="button" id="atualizar" class="secundario pequeno">Atualizar</button>
+            </div>
+            <p class="sub">Últimas 20 validações. Aqui aparece só o resultado, sem dados pessoais. Documentos em revisão manual podem ser decididos direto na tabela.</p>
+            <div class="tabela-rolagem">
+                <table class="tabela">
+                    <thead><tr><th>#</th><th>Arquivo</th><th>Status</th><th>Pendências</th><th>Quando</th><th><span class="so-leitor">Ações</span></th></tr></thead>
+                    <tbody id="historico"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+</div>
 
 <template id="icone-ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></template>
 <template id="icone-falha"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></template>
+<template id="icone-APROVADO"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg></template>
+<template id="icone-REPROVADO"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/></svg></template>
+<template id="icone-REVISAO_MANUAL"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></template>
+<template id="icone-girando"><svg viewBox="0 0 24 24" aria-hidden="true" class="girando"><path d="M21 12a9 9 0 1 1-6.22-8.56"/></svg></template>
 <script src="app.js"></script>
 </body>
 </html>

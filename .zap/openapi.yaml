@@ -1,0 +1,65 @@
+openapi: 3.0.3
+info:
+  title: IDP - Validacao de documentos (rotas usadas no scan DAST)
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080
+paths:
+  /api/documentos/exemplo:
+    get:
+      responses:
+        '200': { description: Payload de exemplo }
+  /api/documentos/resumo:
+    get:
+      responses:
+        '200': { description: Totais por status }
+  /api/documentos:
+    get:
+      responses:
+        '200': { description: Historico }
+  /api/documentos/{id}:
+    get:
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, example: 1 } }
+      responses:
+        '200': { description: Resultado salvo }
+        '404': { description: Nao encontrado }
+  /api/documentos/{id}/revisao:
+    post:
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer, example: 1 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                decisao: { type: string, example: APROVADO }
+                motivo: { type: string, example: conferido no original }
+      responses:
+        '200': { description: Decisao registrada }
+  /api/documentos/validar:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nomeArquivo: { type: string, example: comprovante.pdf }
+                mimeType: { type: string, example: application/pdf }
+                conteudoDocumento:
+                  type: string
+                  example: "Nome: Joao da Silva\nCPF: 529.982.247-25\nEndereco: Rua A, 1\nCidade: Recife - PE\nData de emissao: 01/12/2026"
+      responses:
+        '200': { description: Resultado da validacao }
+  /api/banco:
+    get:
+      responses:
+        '200': { description: Registros }
+  /api/banco/exportar:
+    get:
+      responses:
+        '200': { description: JSON para migracao }

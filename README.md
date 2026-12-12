@@ -46,7 +46,9 @@ A resposta mostra, em `etapas`, qual caminho foi usado em cada uma das 6 etapas.
 
 ## Tela web
 
-Abra `http://localhost:8080`. O analista envia o comprovante e o RG/CNH por arquivo (PDF, PNG ou JPG até 5 MB) ou cola o texto, e vê o status, as etapas do pipeline, os dados extraídos de cada documento, as regras atendidas e as que falharam, além do histórico das últimas validações. Segue o estilo do Notion, com modo escuro automático.
+Abra `http://localhost:8080`. O analista envia o comprovante e o RG/CNH por arquivo (PDF, PNG ou JPG até 5 MB) ou cola o texto, e vê o status, as etapas do pipeline, os dados extraídos de cada documento, as regras atendidas e as que falharam, além do histórico das últimas validações. No topo, indicadores mostram o total de validações, a taxa de aprovação e quantos documentos estão em revisão ou reprovados. Durante a validação, o pipeline acende etapa por etapa e mostra, em cada uma, se usou a ferramenta real ou o plano B local; o resultado sai num veredito com o placar de regras atendidas e o tempo de decisão. Segue o estilo do Notion (fonte Inter, servida pelo próprio app), com modo escuro automático e atalho `Ctrl + Enter` para validar.
+
+![Tela de validação](docs/tela-validacao.png)
 
 ## Banco de Dados
 
@@ -63,6 +65,7 @@ No perfil dev o H2 é gravado em `data/idp.mv.db`, então os registros continuam
 | `POST` | `/api/documentos/validar` | Executa o pipeline e devolve etapas, dados extraídos e resultado |
 | `GET` | `/api/documentos/{id}` | Consulta o resultado salvo de uma validação |
 | `GET` | `/api/documentos` | Histórico das 20 validações mais recentes |
+| `GET` | `/api/documentos/resumo` | Totais por status e taxa de aprovação (indicadores da tela), sem dados pessoais |
 | `GET` | `/api/banco` | Registros com os dados extraídos (tela Banco de Dados) |
 | `GET` | `/api/banco/exportar` | Download do JSON com todos os registros, para migração |
 | `POST` | `/api/documentos/{id}/revisao` | Analista aprova ou reprova um documento em revisão manual (`decisao` e `motivo`) |
@@ -174,6 +177,25 @@ Variáveis do perfil prod: `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSW
 6. Envie um PDF real (boleto ou conta de consumo) na aba **Arquivo**: o texto é lido direto do PDF, sem OCR, e nome, CPF, endereço, cidade, CEP e emissão são encontrados mesmo sem o formato `Rótulo: valor`.
 7. Mostre o **Histórico**, abra a tela **Banco de Dados**, expanda um registro e clique em **Baixar JSON**.
 8. Com `OPENAI_API_KEY` e Tesseract configurados, repita com uma foto do documento para mostrar OCR e IA reais.
+
+## Qualidade e segurança
+
+| Verificação | Como | Quando |
+| --- | --- | --- |
+| Testes unitários e de integração | 88 testes JUnit 5 + MockMvc (`./mvnw verify`) | todo PR e push na `main`, e todo dia às 06:00 |
+| Cobertura | JaCoCo, build falha abaixo de 80% das linhas (hoje 83%); relatório em `target/site/jacoco` | junto com os testes |
+| DAST | OWASP ZAP contra o app rodando: scan passivo da tela e ataque ativo na API (OpenAPI em `.zap/openapi.yaml`), 0 alertas | todo PR e toda segunda |
+| Segredos | gitleaks no histórico inteiro do Git | todo PR e toda segunda |
+| Dependências | Dependabot (Maven e GitHub Actions) | semanal |
+
+O que o DAST pegou e foi corrigido: arquivo inexistente, método errado e id não numérico devolviam **500**; agora devolvem 404, 405 e 400 sem detalhe interno. Toda resposta leva `Content-Security-Policy` (só recursos do próprio servidor), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` e COOP/COEP/CORP; as respostas da API levam `Cache-Control: no-store`, porque podem ter dados pessoais.
+
+Para rodar o DAST localmente (com Docker e o app em `localhost:8080`):
+
+```bash
+docker run --rm -v "$PWD/.zap:/zap/wrk" ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://host.docker.internal:8080 -c regras.tsv
+docker run --rm -v "$PWD/.zap:/zap/wrk" ghcr.io/zaproxy/zaproxy:stable zap-api-scan.py -t /zap/wrk/openapi.yaml -f openapi -O http://host.docker.internal:8080 -c regras.tsv
+```
 
 ## Decisões técnicas
 
