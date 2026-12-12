@@ -80,7 +80,7 @@
                 <!-- cobertura dos testes: relatorio em target/site/jacoco e build falha abaixo de 80% de linhas -->
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>
-                <version>0.8.14</version>
+                <version>0.8.16</version>
                 <executions>
                     <execution>
                         <goals>
