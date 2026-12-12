@@ -32,12 +32,16 @@ public class PdfService {
 
     /** Cada pagina (ate MAXIMO_PAGINAS_OCR) vira uma imagem PNG em tons de cinza, 300 DPI. */
     public List<byte[]> paginasComoImagem(byte[] pdf) throws IOException {
+        return paginasComoImagem(pdf, 300);
+    }
+
+    public List<byte[]> paginasComoImagem(byte[] pdf, int dpi) throws IOException {
         try (PDDocument documento = Loader.loadPDF(pdf)) {
             var renderizador = new PDFRenderer(documento);
             List<byte[]> paginas = new ArrayList<>();
             for (int i = 0; i < Math.min(documento.getNumberOfPages(), MAXIMO_PAGINAS_OCR); i++) {
                 var saida = new ByteArrayOutputStream();
-                ImageIO.write(renderizador.renderImageWithDPI(i, 300, ImageType.GRAY), "png", saida);
+                ImageIO.write(renderizador.renderImageWithDPI(i, dpi, ImageType.GRAY), "png", saida);
                 paginas.add(saida.toByteArray());
             }
             return paginas;
