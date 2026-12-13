@@ -119,7 +119,7 @@ Comprovante de residência (opcional, complementa com o endereço):
 - Emissão dentro de 90 dias, sem data futura (configurável em `app.validacao.prazo-emissao-dias`)
 - Validação cruzada: nome igual nos dois documentos (sem diferenciar acento e maiúsculas) e CPF igual nos dois
 
-Justificativa de uso e de mercado: [docs/JUSTIFICATIVA.md](docs/JUSTIFICATIVA.md).
+Justificativa de uso: [docs/JUSTIFICATIVA.md](docs/JUSTIFICATIVA.md). Levantamento completo de mercado, com todas as fontes: [docs/ANALISE-DE-MERCADO.md](docs/ANALISE-DE-MERCADO.md).
 
 Status:
 
