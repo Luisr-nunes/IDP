@@ -3,20 +3,23 @@ package br.com.mentoria.validacao.api;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.AssertTrue;
-import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 
 import java.util.Base64;
 
-/** Comprovante de residencia (campos do professor) e, opcionalmente, o RG ou a CNH do mesmo titular. */
+/**
+ * RG ou CNH do titular (obrigatorio: e o documento com foto que identifica a pessoa) e, opcionalmente,
+ * o comprovante de residencia nos campos do topo (campos do professor). Com os dois, ha validacao cruzada.
+ */
 public record ValidacaoRequest(
         String nomeArquivo,
-        @NotBlank(message = "Informe o mimeType")
         @Pattern(regexp = "application/pdf|image/png|image/jpeg",
                 message = "mimeType deve ser application/pdf, image/png ou image/jpeg")
         String mimeType,
         String conteudoDocumento,
         String imagemBase64,
+        @NotNull(message = "Envie o RG ou a CNH em identificacao (documento com foto obrigatorio)")
         @Valid DocumentoIdentificacao identificacao
 ) {
 
@@ -27,10 +30,16 @@ public record ValidacaoRequest(
         this(nomeArquivo, mimeType, conteudoDocumento, imagemBase64, null);
     }
 
+    /** O comprovante e opcional: so conta como enviado se vier o texto ou o arquivo. */
     @JsonIgnore
-    @AssertTrue(message = "Informe conteudoDocumento ou imagemBase64")
-    public boolean isConteudoOuImagemInformado() {
+    public boolean isComprovanteInformado() {
         return informado(conteudoDocumento) || informado(imagemBase64);
+    }
+
+    @JsonIgnore
+    @AssertTrue(message = "Informe o mimeType do comprovante")
+    public boolean isMimeTypeDoComprovanteInformado() {
+        return !isComprovanteInformado() || informado(mimeType);
     }
 
     @JsonIgnore

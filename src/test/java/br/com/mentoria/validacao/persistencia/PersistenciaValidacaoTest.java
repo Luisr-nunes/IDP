@@ -24,7 +24,8 @@ class PersistenciaValidacaoTest {
 
     private static final String REQUISICAO = """
             {"nomeArquivo":"conta-luz.pdf","mimeType":"application/pdf",
-             "conteudoDocumento":"Nome: Maria Souza\\nCPF: 529.982.247-25\\nEndereco: Rua B, 20\\nCidade: Recife\\nData de emissao: 01/01/2020"}""";
+             "conteudoDocumento":"Nome: Maria Souza\\nCPF: 529.982.247-25\\nEndereco: Rua B, 20\\nCidade: Recife\\nData de emissao: 01/01/2020",
+             "identificacao":{"mimeType":"application/pdf","conteudoDocumento":"REGISTRO GERAL\\nNome: Maria Souza\\nCPF: 529.982.247-25"}}""";
 
     @Autowired
     private MockMvc mvc;

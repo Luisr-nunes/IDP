@@ -67,6 +67,20 @@ public class ValidadorComprovante {
         return r.resultado(encontrados > 0);
     }
 
+    /**
+     * So o RG/CNH, sem comprovante de residencia: legibilidade, nome, CPF valido e, na CNH, a validade.
+     * O CPF so e aceito pelo extrator com digitos verificadores validos.
+     */
+    public ResultadoValidacao validarIdentificacao(DadosIdentificacao identificacao, Integer caracteresLidos,
+                                                   LocalDate hoje) {
+        Regras r = new Regras();
+        cruzar(identificacao, caracteresLidos, null, hoje, r);
+        boolean algoFoiLido = preenchido(identificacao.nome()) || preenchido(identificacao.cpf())
+                || identificacao.validade() != null;
+        return r.resultado(algoFoiLido);
+    }
+
+    /** Regras do RG/CNH; com o comprovante (nao null), tambem confere nome e CPF entre os dois. */
     private static void cruzar(DadosIdentificacao id, Integer caracteresLidos, DadosComprovante comprovante,
                                LocalDate hoje, Regras r) {
         String doc = "CNH".equals(id.tipo()) ? "na CNH" : "no RG";
@@ -75,11 +89,11 @@ public class ValidadorComprovante {
         }
         r.checar(preenchido(id.nome()), "Nome " + doc, false);
         r.checar(preenchido(id.cpf()), "CPF " + doc, false);
-        if (preenchido(id.nome()) && preenchido(comprovante.nome())) {
+        if (comprovante != null && preenchido(id.nome()) && preenchido(comprovante.nome())) {
             r.checar(Texto.normalizar(id.nome()).equals(Texto.normalizar(comprovante.nome())),
                     "Nome igual no comprovante e " + doc, true);
         }
-        if (preenchido(id.cpf()) && preenchido(comprovante.cpf())) {
+        if (comprovante != null && preenchido(id.cpf()) && preenchido(comprovante.cpf())) {
             r.checar(id.cpf().replaceAll("\\D", "").equals(comprovante.cpf().replaceAll("\\D", "")),
                     "CPF igual no comprovante e " + doc, true);
         }

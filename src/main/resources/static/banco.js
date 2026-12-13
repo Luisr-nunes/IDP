@@ -61,8 +61,8 @@ function linhaDetalhe(r) {
     const td = el('td');
     td.colSpan = 9;
     const grade = el('div', 'detalhe-grade');
-    grade.append(propriedades('Comprovante de residência', r.comprovante, CAMPOS_COMPROVANTE));
     if (r.identificacao) grade.append(propriedades('Documento de identificação', r.identificacao, CAMPOS_IDENTIFICACAO));
+    if (r.comprovante) grade.append(propriedades('Comprovante de residência', r.comprovante, CAMPOS_COMPROVANTE));
 
     const resultado = el('div');
     resultado.append(el('h3', null, 'Resultado'));
@@ -104,6 +104,7 @@ function linha(r) {
     status.append(el('span', 'tag ' + r.status, STATUS[r.status] || r.status));
     if (r.revisadoManualmente) status.append(el('span', 'revisado', 'decidido pelo analista'));
     const c = r.comprovante || {};
+    const i = r.identificacao || {};
     const detalhe = linhaDetalhe(r);
 
     const expandir = el('button', 'botao-expandir');
@@ -119,7 +120,7 @@ function linha(r) {
     const acao = el('td');
     acao.append(expandir);
     tr.append(el('td', 'num', r.id), el('td', null, r.nomeArquivo || '-'), status,
-        el('td', null, c.nome || '-'), el('td', null, c.cpf || '-'), el('td', null, c.cidade || '-'),
+        el('td', null, i.nome || c.nome || '-'), el('td', null, i.cpf || c.cpf || '-'), el('td', null, c.cidade || '-'),
         el('td', 'quebra', r.pendencias.length ? r.pendencias.map(semFalhou).join('; ') : '-'),
         el('td', null, quando(r.criadoEm)), acao);
     return [tr, detalhe];

@@ -29,7 +29,7 @@ class RevisaoManualTest {
 
     private String validar(String conteudo) throws Exception {
         return mvc.perform(post("/api/documentos/validar").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"nomeArquivo\":\"doc.pdf\",\"mimeType\":\"application/pdf\",\"conteudoDocumento\":\"" + conteudo + "\"}"))
+                        .content("{\"nomeArquivo\":\"doc.pdf\",\"mimeType\":\"application/pdf\",\"conteudoDocumento\":\"" + conteudo + "\",\"identificacao\":{\"mimeType\":\"application/pdf\",\"conteudoDocumento\":\"REGISTRO GERAL\\nNome: Ana Lima\\nCPF: 529.982.247-25\"}}"))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getHeader("Location");
     }

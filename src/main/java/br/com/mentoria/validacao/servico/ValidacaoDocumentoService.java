@@ -65,12 +65,13 @@ public class ValidacaoDocumentoService {
     }
 
     public ValidacaoResponse validar(ValidacaoRequest request) throws IOException {
+        DocumentoIdentificacao docId = request.identificacao();
+        if (!request.isComprovanteInformado()) {
+            return validarSoIdentificacao(request, docId);
+        }
         Leitura leitura = ler(request.mimeType(), request.conteudoDocumento(),
                 temTexto(request.imagemBase64()) ? request.decodificarImagem() : null);
-        DocumentoIdentificacao docId = request.identificacao();
-        byte[] arquivoId = docId != null && temTexto(docId.imagemBase64()) ? docId.decodificarImagem() : null;
-        Leitura leituraId = docId == null ? null
-                : releSemCpf(ler(docId.mimeType(), docId.conteudoDocumento(), arquivoId), docId.mimeType(), arquivoId);
+        Leitura leituraId = docId == null ? null : lerIdentificacao(docId);
 
         DadosComprovante dados;
         String resultadoIa = "Chave da IA nao configurada: extracao local por regex";
@@ -108,6 +109,37 @@ public class ValidacaoDocumentoService {
                         registro.getId() == null ? "Nao salvo" : "Registro " + registro.getId() + " salvo"));
 
         return new ValidacaoResponse(registro.getId(), request.nomeArquivo(), etapas, dados, identificacao, resultado);
+    }
+
+    private Leitura lerIdentificacao(DocumentoIdentificacao docId) {
+        byte[] arquivo = temTexto(docId.imagemBase64()) ? docId.decodificarImagem() : null;
+        return releSemCpf(ler(docId.mimeType(), docId.conteudoDocumento(), arquivo), docId.mimeType(), arquivo);
+    }
+
+    /** So o RG/CNH, sem comprovante: valida o documento com foto sozinho (sem validacao cruzada). */
+    private ValidacaoResponse validarSoIdentificacao(ValidacaoRequest request, DocumentoIdentificacao docId)
+            throws IOException {
+        Leitura leituraId = lerIdentificacao(docId);
+        DadosIdentificacao identificacao = extrator.extrairIdentificacao(leituraId.texto());
+        ResultadoValidacao resultado = validador.validarIdentificacao(identificacao,
+                leituraId.texto().strip().length(), LocalDate.now());
+        String nomeArquivo = docId.nomeArquivo() != null ? docId.nomeArquivo()
+                : request.nomeArquivo() != null ? request.nomeArquivo() : identificacao.tipo();
+        var registro = new ValidacaoRegistro(nomeArquivo, resultado, Instant.now());
+        registro.guardarDados(JSON.writeValueAsString(new DadosGuardados(null, identificacao)));
+        registros.save(registro);
+
+        List<EtapaPipeline> etapas = List.of(
+                new EtapaPipeline(1, "Documento", "Entrada do arquivo para o pipeline",
+                        nomeArquivo + " (sem comprovante de residencia)"),
+                new EtapaPipeline(2, "OpenCV", "Pre-processamento da imagem", leituraId.openCv()),
+                new EtapaPipeline(3, "Tesseract", "Extracao do texto", leituraId.ocr()),
+                new EtapaPipeline(4, "IA", "Interpretacao do texto em dados estruturados",
+                        identificacao.tipo() + ": extracao local por regex"),
+                new EtapaPipeline(5, "Regras", "Aplicacao das regras de negocio", resultado.status().name()),
+                new EtapaPipeline(6, "Banco", "Resultado salvo para consulta",
+                        registro.getId() == null ? "Nao salvo" : "Registro " + registro.getId() + " salvo"));
+        return new ValidacaoResponse(registro.getId(), nomeArquivo, etapas, null, identificacao, resultado);
     }
 
     private static String juntar(String comprovante, Leitura id, java.util.function.Function<Leitura, String> campo) {
