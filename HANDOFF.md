@@ -15,7 +15,7 @@ Arquivo de continuidade. Atualizado a cada etapa para não perder trabalho se a 
 | Leitura do RG escaneado (OCR perdia o CPF) | Feito em 12/12, commit `91ddeed`, PR #82 aberto (branch `fix/ocr-cpf-rg-escaneado`) |
 | Inverter obrigatoriedade: documento com foto obrigatório, comprovante opcional | Feito, commit `018e0d8`, branch `feat/documento-foto-obrigatorio` (em cima do PR #82) |
 | RG real trazia o nome do pai (linha do titular ilegível no OCR) | Corrigido, commit `4bcd339` + testes de regressão |
-| Análise de mercado / justificativa de uso | Refeita em `docs/JUSTIFICATIVA.md` |
+| Análise de mercado / justificativa de uso | Refeita: resumo em `docs/JUSTIFICATIVA.md`, levantamento completo em `docs/ANALISE-DE-MERCADO.md` |
 | Revisão completa do código + testes + demonstração | Feito: 100 testes, cobertura 86%, 7/7 cenários ponta a ponta (inclui RG e boleto reais) |
 
 ## Como rodar a demo com OCR real (Windows)

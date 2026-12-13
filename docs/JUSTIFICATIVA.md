@@ -38,6 +38,8 @@ Medido na demonstração (13/12/2026, notebook, sem GPU): documento em texto é 
 
 ## Mercado
 
+Levantamento completo, com todas as fontes e ressalvas: [ANALISE-DE-MERCADO.md](ANALISE-DE-MERCADO.md).
+
 O segmento é o de **Intelligent Document Processing (IDP)**. As estimativas variam com a definição de cada instituto, mas todas apontam crescimento forte:
 
 | Fonte | Tamanho 2025 | Crescimento projetado |
