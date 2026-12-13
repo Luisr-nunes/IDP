@@ -68,8 +68,9 @@ public class ValidacaoDocumentoService {
         Leitura leitura = ler(request.mimeType(), request.conteudoDocumento(),
                 temTexto(request.imagemBase64()) ? request.decodificarImagem() : null);
         DocumentoIdentificacao docId = request.identificacao();
-        Leitura leituraId = docId == null ? null : ler(docId.mimeType(), docId.conteudoDocumento(),
-                temTexto(docId.imagemBase64()) ? docId.decodificarImagem() : null);
+        byte[] arquivoId = docId != null && temTexto(docId.imagemBase64()) ? docId.decodificarImagem() : null;
+        Leitura leituraId = docId == null ? null
+                : releSemCpf(ler(docId.mimeType(), docId.conteudoDocumento(), arquivoId), docId.mimeType(), arquivoId);
 
         DadosComprovante dados;
         String resultadoIa = "Chave da IA nao configurada: extracao local por regex";
@@ -216,6 +217,36 @@ public class ValidacaoDocumentoService {
             return new Leitura(conteudo, resultadoOpenCv,
                     "Falha no OCR: usando conteudoDocumento (" + conteudo.length() + " caracteres)");
         }
+    }
+
+    /** Resolucoes da releitura: em RG escaneado o Tesseract le cada resolucao de um jeito (e as vezes perde o CPF). */
+    static final int[] DPI_RELEITURA = {200, 450};
+
+    /**
+     * RG/CNH em PDF escaneado sem CPF valido: le as paginas de novo em outras resolucoes e junta os textos.
+     * Seguro porque so se aceita CPF com digitos verificadores validos; o texto original vem antes,
+     * entao nome e validade continuam saindo da primeira leitura.
+     */
+    private Leitura releSemCpf(Leitura leitura, String mimeType, byte[] arquivo) {
+        if (arquivo == null || !"application/pdf".equals(mimeType) || !leitura.ocr().contains("extraidos da imagem")
+                || extrator.extrairIdentificacao(leitura.texto()).cpf() != null) {
+            return leitura;
+        }
+        StringBuilder texto = new StringBuilder(leitura.texto());
+        for (int dpi : DPI_RELEITURA) {
+            try {
+                for (byte[] pagina : pdf.paginasComoImagem(arquivo, dpi)) {
+                    texto.append(ocr.extrairTexto(pagina)).append('\n');
+                }
+            } catch (IOException | RuntimeException e) {
+                falha("Tesseract", e);
+                return leitura;
+            }
+            if (extrator.extrairIdentificacao(texto.toString()).cpf() != null) {
+                return new Leitura(texto.toString(), leitura.openCv(), leitura.ocr() + "; CPF achado na releitura em " + dpi + " DPI");
+            }
+        }
+        return leitura;
     }
 
     private static boolean temTexto(String s) {

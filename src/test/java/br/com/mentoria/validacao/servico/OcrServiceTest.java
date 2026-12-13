@@ -19,17 +19,20 @@ import static org.mockito.Mockito.mock;
 /** Nao depende do Tesseract instalado: cobre a configuracao, o fallback e a limpeza do arquivo temporario. */
 class OcrServiceTest {
 
+    private static final String IDIOMA_AUSENTE = "idioma-inexistente-idp";
+
     @Test
     void soEstaConfiguradoComTessdataPath() {
-        assertFalse(new OcrService("tesseract", "", "por").configurado());
-        assertFalse(new OcrService("tesseract", null, "por").configurado());
+        // idioma inexistente: o teste nao depende de haver Tesseract instalado na maquina
+        assertFalse(new OcrService("tesseract", "", IDIOMA_AUSENTE).configurado());
+        assertFalse(new OcrService("tesseract", null, IDIOMA_AUSENTE).configurado());
         assertTrue(new OcrService("tesseract", "C:/tesseract/tessdata", "por").configurado());
     }
 
     @Test
     void semOcrConfiguradoUsaConteudoDocumentoMesmoComImagem() throws IOException {
         var service = new ValidacaoDocumentoService(new InterpretadorIaService("", new ExtratorTexto()), new ValidadorComprovante(90),
-                new OcrService("tesseract", "", "por"), new OpenCvService(""), new PdfService(), new ExtratorTexto(), mock(ValidacaoRegistroRepository.class));
+                new OcrService("tesseract", "", IDIOMA_AUSENTE), new OpenCvService(""), new PdfService(), new ExtratorTexto(), mock(ValidacaoRegistroRepository.class));
         String imagem = Base64.getEncoder().encodeToString(new byte[]{1, 2, 3});
 
         var resposta = service.validar(new ValidacaoRequest("doc.png", "image/png", "Nome: Maria Souza", imagem));
