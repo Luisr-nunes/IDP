@@ -41,7 +41,7 @@ class ResumoECabecalhosTest {
         JsonNode antes = resumo();
         String exemplo = mvc.perform(get("/api/documentos/exemplo")).andReturn().getResponse().getContentAsString();
         validar(exemplo);
-        validar("{\"nomeArquivo\":\"parcial.pdf\",\"mimeType\":\"application/pdf\",\"conteudoDocumento\":\"Nome: Ana Lima\\nCidade: Natal\"}");
+        validar("{\"nomeArquivo\":\"parcial.pdf\",\"mimeType\":\"application/pdf\",\"conteudoDocumento\":\"Nome: Ana Lima\\nCidade: Natal\",\"identificacao\":{\"mimeType\":\"application/pdf\",\"conteudoDocumento\":\"REGISTRO GERAL\\nNome: Ana Lima\\nCPF: 529.982.247-25\"}}");
 
         JsonNode depois = resumo();
         assertEquals(antes.path("total").asLong() + 2, depois.path("total").asLong());

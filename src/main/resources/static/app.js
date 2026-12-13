@@ -199,16 +199,16 @@ async function validar() {
     if ($('#validar').disabled) return;
     avisar(null);
     try {
-        const comprovante = await montar(docs.comprovante, 'comprovante.txt');
-        if (!comprovante) return avisar('Envie o comprovante de residência (arquivo ou texto).');
         const identificacao = await montar(docs.identificacao, 'identificacao.txt');
+        if (!identificacao) return avisar('Envie o RG ou a CNH (arquivo ou texto): o documento com foto é obrigatório.');
+        const comprovante = await montar(docs.comprovante, 'comprovante.txt');
         botaoValidar(true);
         animarPipeline();
         const inicio = performance.now();
         const resposta = await fetch('/api/documentos/validar', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ ...comprovante, identificacao })
+            body: JSON.stringify({ ...(comprovante || {}), identificacao })
         });
         const corpo = await resposta.json().catch(() => ({}));
         const ms = Math.round(performance.now() - inicio);
@@ -258,7 +258,10 @@ function mostrar(r, ms) {
     $('#placar').textContent = `${ok} de ${total}`;
     $('#barra-regras').style.width = (total ? Math.round(ok * 100 / total) : 0) + '%';
 
-    preencherPropriedades($('#dados'), r.dadosExtraidos, ['nome', 'cpf', 'endereco', 'cidade', 'cep', 'dataEmissao']);
+    $('#bloco-comprovante').hidden = !r.dadosExtraidos;
+    if (r.dadosExtraidos) {
+        preencherPropriedades($('#dados'), r.dadosExtraidos, ['nome', 'cpf', 'endereco', 'cidade', 'cep', 'dataEmissao']);
+    }
     const temId = !!r.identificacao;
     $('#bloco-identificacao').hidden = !temId;
     if (temId) {

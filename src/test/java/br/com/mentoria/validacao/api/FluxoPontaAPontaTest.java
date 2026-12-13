@@ -72,6 +72,18 @@ class FluxoPontaAPontaTest {
     }
 
     @Test
+    void soORgSemComprovanteEAprovadoESalvo() throws Exception {
+        JsonNode corpo = json.readTree(validar("{\"identificacao\":{\"nomeArquivo\":\"rg.pdf\",\"mimeType\":\"application/pdf\","
+                + "\"conteudoDocumento\":\"REGISTRO GERAL\\nNome: Ana Lima\\nCPF: 529.982.247-25\"}}").getContentAsString());
+
+        assertEquals("APROVADO", corpo.path("resultado").path("status").asText());
+        assertEquals("rg.pdf", corpo.path("nomeArquivo").asText());
+        assertTrue(corpo.path("dadosExtraidos").isNull());
+        assertEquals("Ana Lima", corpo.path("identificacao").path("nome").asText());
+        assertTrue(corpo.path("etapas").path(5).path("resultado").asText().startsWith("Registro "));
+    }
+
+    @Test
     void documentoComCamposFaltandoVaiParaRevisaoManual() throws Exception {
         JsonNode corpo = json.readTree(validar(requisicao("Nome: Ana Lima\\nCidade: Natal")).getContentAsString());
 
@@ -92,8 +104,10 @@ class FluxoPontaAPontaTest {
         assertTrue(!historico.contains("Carla") && !historico.contains("529.982.247-25"));
     }
 
+    /** Comprovante com o texto dado e o RG (obrigatorio) do mesmo titular. */
     private static String requisicao(String conteudo) {
-        return "{\"nomeArquivo\":\"doc.pdf\",\"mimeType\":\"application/pdf\",\"conteudoDocumento\":\"" + conteudo + "\"}";
+        String nome = conteudo.replaceFirst("^Nome: (.*?)\\\\n.*$", "$1");
+        return "{\"nomeArquivo\":\"doc.pdf\",\"mimeType\":\"application/pdf\",\"conteudoDocumento\":\"" + conteudo + "\",\"identificacao\":{\"mimeType\":\"application/pdf\",\"conteudoDocumento\":\"REGISTRO GERAL\\nNome: " + nome + "\\nCPF: 529.982.247-25\"}}";
     }
 
     private MockHttpServletResponse validar(String corpo) throws Exception {

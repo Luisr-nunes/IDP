@@ -5,7 +5,7 @@
 
 [Read in English](README.en.md)
 
-Sistema em Java e Spring Boot que valida documentos automaticamente para análise de cadastro: recebe o comprovante de residência e, opcionalmente, o RG ou a CNH do titular, trata a imagem, extrai o texto, estrutura os dados com IA e aplica as regras de negócio para aprovar, reprovar ou encaminhar para revisão manual. Tem tela web para o analista e API REST. Projeto da Mentoria Avanade 2026.2.
+Sistema em Java e Spring Boot que valida documentos automaticamente para análise de cadastro: recebe o RG ou a CNH do titular (obrigatório) e, opcionalmente, o comprovante de residência, trata a imagem, extrai o texto, estrutura os dados com IA e aplica as regras de negócio para aprovar, reprovar ou encaminhar para revisão manual. Tem tela web para o analista e API REST. Projeto da Mentoria Avanade 2026.2.
 
 ## Acesso rápido
 
@@ -105,19 +105,21 @@ O header `Location` da resposta aponta para `GET /api/documentos/{id}`. `mimeTyp
 
 ## Regras
 
-Comprovante de residência:
+RG ou CNH (obrigatório, é o documento com foto que identifica o titular):
 
-- Documento legível (pelo menos 20 caracteres lidos)
+- Documento legível (pelo menos 20 caracteres lidos), nome e CPF válido encontrados
+- CNH dentro da validade
+- Sem o comprovante, a decisão sai só destas regras (`identificacao` sozinho na API)
+
+Comprovante de residência (opcional, complementa com o endereço):
+
+- Documento legível
 - Nome, CPF, endereço, cidade e data de emissão encontrados
 - CPF válido (dígitos verificadores)
 - Emissão dentro de 90 dias, sem data futura (configurável em `app.validacao.prazo-emissao-dias`)
+- Validação cruzada: nome igual nos dois documentos (sem diferenciar acento e maiúsculas) e CPF igual nos dois
 
-Com RG ou CNH (validação cruzada):
-
-- Documento legível, nome e CPF encontrados
-- Nome igual nos dois documentos (sem diferenciar acento e maiúsculas)
-- CPF igual nos dois documentos
-- CNH dentro da validade
+Justificativa de uso e de mercado: [docs/JUSTIFICATIVA.md](docs/JUSTIFICATIVA.md).
 
 Status:
 
@@ -182,8 +184,8 @@ Variáveis do perfil prod: `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSW
 
 | Verificação | Como | Quando |
 | --- | --- | --- |
-| Testes unitários e de integração | 88 testes JUnit 5 + MockMvc (`./mvnw verify`) | todo PR e push na `main`, e todo dia às 06:00 |
-| Cobertura | JaCoCo, build falha abaixo de 80% das linhas (hoje 83%); relatório em `target/site/jacoco` | junto com os testes |
+| Testes unitários e de integração | 100 testes JUnit 5 + MockMvc (`./mvnw verify`) | todo PR e push na `main`, e todo dia às 06:00 |
+| Cobertura | JaCoCo, build falha abaixo de 80% das linhas (hoje 86%); relatório em `target/site/jacoco` | junto com os testes |
 | DAST | OWASP ZAP contra o app rodando: scan passivo da tela e ataque ativo na API (OpenAPI em `.zap/openapi.yaml`), 0 alertas | todo PR e toda segunda |
 | Segredos | gitleaks no histórico inteiro do Git | todo PR e toda segunda |
 | Dependências | Dependabot (Maven e GitHub Actions) | semanal |

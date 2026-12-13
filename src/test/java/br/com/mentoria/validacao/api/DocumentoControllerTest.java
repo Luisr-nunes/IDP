@@ -52,7 +52,7 @@ class DocumentoControllerTest {
 
         mvc.perform(post("/api/documentos/validar")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"nomeArquivo\":\"doc.pdf\",\"mimeType\":\"application/pdf\",\"conteudoDocumento\":\"texto\"}"))
+                        .content("{\"nomeArquivo\":\"doc.pdf\",\"mimeType\":\"application/pdf\",\"conteudoDocumento\":\"texto\",\"identificacao\":{\"mimeType\":\"application/pdf\",\"conteudoDocumento\":\"REGISTRO GERAL\\nNome: Ana Lima\\nCPF: 529.982.247-25\"}}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.nomeArquivo").value("doc.pdf"))
                 .andExpect(jsonPath("$.etapas[0].ordem").value(1))

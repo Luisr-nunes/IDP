@@ -33,10 +33,17 @@ class RequisicaoInvalidaTest {
     }
 
     @Test
-    void rejeitaSemConteudoESemImagem() throws Exception {
-        validar("{\"nomeArquivo\":\"a.pdf\",\"mimeType\":\"application/pdf\"}")
+    void rejeitaSemRgOuCnh() throws Exception {
+        validar("{\"nomeArquivo\":\"a.pdf\",\"mimeType\":\"application/pdf\",\"conteudoDocumento\":\"texto\"}")
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.erros", hasItem("Informe conteudoDocumento ou imagemBase64")));
+                .andExpect(jsonPath("$.erros",
+                        hasItem("Envie o RG ou a CNH em identificacao (documento com foto obrigatorio)")));
+    }
+
+    @Test
+    void aceitaSoORgSemComprovante() throws Exception {
+        validar("{\"identificacao\":{\"mimeType\":\"application/pdf\",\"conteudoDocumento\":\"RG\"}}")
+                .andExpect(jsonPath("$.erros").doesNotExist());
     }
 
     @Test
@@ -49,9 +56,9 @@ class RequisicaoInvalidaTest {
 
     @Test
     void rejeitaSemMimeType() throws Exception {
-        validar("{\"conteudoDocumento\":\"texto\"}")
+        validar("{\"conteudoDocumento\":\"texto\",\"identificacao\":{\"mimeType\":\"application/pdf\",\"conteudoDocumento\":\"RG\"}}")
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.erros", hasItem("Informe o mimeType")));
+                .andExpect(jsonPath("$.erros", hasItem("Informe o mimeType do comprovante")));
     }
 
     @Test
@@ -71,7 +78,7 @@ class RequisicaoInvalidaTest {
 
     @Test
     void aceitaBase64ComQuebraDeLinha() throws Exception {
-        validar("{\"mimeType\":\"image/png\",\"imagemBase64\":\"AQID\\nBAU=\"}")
+        validar("{\"mimeType\":\"image/png\",\"imagemBase64\":\"AQID\\nBAU=\",\"identificacao\":{\"mimeType\":\"application/pdf\",\"conteudoDocumento\":\"RG\"}}")
                 .andExpect(jsonPath("$.erros").doesNotExist());
     }
 
@@ -95,7 +102,7 @@ class RequisicaoInvalidaTest {
     @Test
     void erroInternoNaoExpoeMensagemDaExcecao() throws Exception {
         when(service.validar(any())).thenThrow(new IllegalStateException("CPF 529.982.247-25"));
-        validar("{\"mimeType\":\"application/pdf\",\"conteudoDocumento\":\"texto\"}")
+        validar("{\"mimeType\":\"application/pdf\",\"conteudoDocumento\":\"texto\",\"identificacao\":{\"mimeType\":\"application/pdf\",\"conteudoDocumento\":\"RG\"}}")
                 .andExpect(status().isInternalServerError())
                 .andExpect(jsonPath("$.detail").value("Erro interno ao processar o documento"))
                 .andExpect(content().string(not(containsString("529.982.247-25"))));
