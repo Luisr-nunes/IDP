@@ -38,6 +38,28 @@ class LeituraRgTest {
     }
 
     @Test
+    void linhaDoTitularIlegivelUsaALeituraLimpaDeleENaoONomeDoPai() {
+        // padrao real do Tesseract: na 1a leitura a linha do titular sai sem ">>"; a releitura em 200 DPI vem depois
+        String ocr = """
+                AM << JOAO PEDRO mm,ZCme = 3
+                | << CARLOS DA SILVA SOUZA >>
+                | ee ANA MARIA DE LIMA SOUZA >>
+                << JOAO PEDRO LIMA SOUZA >>
+                << CARLOS DA SILVA SOUZA >>
+                << ANA MARIA DE LIMA SOUZA >>
+                """;
+
+        assertEquals("JOAO PEDRO LIMA SOUZA", extrator.extrairIdentificacao(ocr).nome());
+    }
+
+    @Test
+    void semLeituraLimpaDoTitularNaoDevolveONomeDaFiliacao() {
+        String ocr = "<< JOAO PEDRO mm,ZCme = 3\n<< CARLOS DA SILVA SOUZA >>\n<< ANA MARIA DE LIMA SOUZA >>";
+
+        assertNull(extrator.extrairIdentificacao(ocr).nome());
+    }
+
+    @Test
     void pdfEscaneadoViraUmaImagemPorPagina() throws IOException {
         byte[] duasPaginas = LeituraPdfTest.pdfComPaginas(2);
         assertEquals(2, new PdfService().paginasComoImagem(duasPaginas).size());

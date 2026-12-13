@@ -64,8 +64,27 @@ public class ExtratorTexto {
         String normalizado = Texto.normalizar(t);
         String tipo = normalizado.contains("HABILITACAO") || normalizado.matches("(?s).*\\bCNH\\b.*") ? "CNH" : "RG";
         // RG: o nome do titular vem entre << >> (a filiacao vem depois, no mesmo formato)
-        String nome = primeiro(nome(t), valor(NOME_ENTRE_SETAS, t));
+        String nome = primeiro(nome(t), nomeDoTitular(t));
         return new DadosIdentificacao(tipo, nome, cpfValido(t), data(valor(VALIDADE, t)));
+    }
+
+    /** Primeira palavra depois do primeiro "<<": no RG e sempre o titular, mesmo quando o resto da linha sai ilegivel. */
+    private static final Pattern PRIMEIRA_ABERTURA = Pattern.compile("(?u)[<«]{2,}\\s*(\\p{L}{2,})");
+
+    /**
+     * Nome entre << >> que comeca com a mesma palavra do primeiro "<<". Se o OCR estragou a linha do titular,
+     * pega a leitura limpa dele (de outra resolucao) em vez do primeiro nome limpo, que seria o do pai.
+     * Sem nenhuma leitura limpa do titular, devolve null (vai para revisao) em vez de um nome da filiacao.
+     */
+    static String nomeDoTitular(String texto) {
+        String primeiraPalavra = valor(PRIMEIRA_ABERTURA, texto);
+        Matcher m = NOME_ENTRE_SETAS.matcher(texto);
+        while (m.find()) {
+            if (primeiraPalavra == null || Texto.normalizar(m.group(1)).startsWith(Texto.normalizar(primeiraPalavra))) {
+                return m.group(1);
+            }
+        }
+        return null;
     }
 
     static Pattern rotulo(String regexRotulo) {

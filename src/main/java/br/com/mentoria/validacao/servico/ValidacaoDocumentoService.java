@@ -255,13 +255,14 @@ public class ValidacaoDocumentoService {
     static final int[] DPI_RELEITURA = {200, 450};
 
     /**
-     * RG/CNH em PDF escaneado sem CPF valido: le as paginas de novo em outras resolucoes e junta os textos.
+     * RG/CNH em PDF escaneado sem CPF valido ou sem o nome do titular: le as paginas de novo em outras
+     * resolucoes e junta os textos.
      * Seguro porque so se aceita CPF com digitos verificadores validos; o texto original vem antes,
      * entao nome e validade continuam saindo da primeira leitura.
      */
     private Leitura releSemCpf(Leitura leitura, String mimeType, byte[] arquivo) {
         if (arquivo == null || !"application/pdf".equals(mimeType) || !leitura.ocr().contains("extraidos da imagem")
-                || extrator.extrairIdentificacao(leitura.texto()).cpf() != null) {
+                || nomeECpfLidos(leitura.texto())) {
             return leitura;
         }
         StringBuilder texto = new StringBuilder(leitura.texto());
@@ -274,11 +275,16 @@ public class ValidacaoDocumentoService {
                 falha("Tesseract", e);
                 return leitura;
             }
-            if (extrator.extrairIdentificacao(texto.toString()).cpf() != null) {
-                return new Leitura(texto.toString(), leitura.openCv(), leitura.ocr() + "; CPF achado na releitura em " + dpi + " DPI");
+            if (nomeECpfLidos(texto.toString())) {
+                return new Leitura(texto.toString(), leitura.openCv(), leitura.ocr() + "; nome e CPF lidos na releitura em " + dpi + " DPI");
             }
         }
         return leitura;
+    }
+
+    private boolean nomeECpfLidos(String texto) {
+        DadosIdentificacao id = extrator.extrairIdentificacao(texto);
+        return id.cpf() != null && id.nome() != null;
     }
 
     private static boolean temTexto(String s) {
