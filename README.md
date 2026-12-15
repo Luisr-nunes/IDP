@@ -129,7 +129,7 @@ Status:
 
 ## Como executar
 
-Pré-requisito: JDK 21.
+Pré-requisito: JDK 21. Checklist completo para rodar em outra máquina (OCR, Python, cuidados): [docs/EXECUCAO.md](docs/EXECUCAO.md).
 
 ```bash
 git clone https://github.com/Luisr-nunes/IDP.git
