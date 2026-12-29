@@ -5,7 +5,7 @@
 
 [Ler em Português](README.md)
 
-Java and Spring Boot system that validates documents automatically for customer onboarding: it takes the proof of address and, optionally, the holder's ID card (RG) or driver's license (CNH), cleans up the image, extracts the text, structures the data with AI and applies business rules to approve, reject or send the case to manual review. It ships with a web page for the analyst and a REST API. Built for the Avanade Mentorship 2026.2.
+Java and Spring Boot system that validates documents automatically for customer onboarding: it takes the holder's ID card (RG) or driver's license (CNH), which is required, and, optionally, the proof of address, cleans up the image, extracts the text, structures the data with AI and applies business rules to approve, reject or send the case to manual review. It ships with a web page for the analyst and a REST API. Built for the Avanade Mentorship 2026.2.
 
 ## Quick access
 
@@ -46,7 +46,7 @@ The response shows, in `etapas`, which path each of the 6 steps took.
 
 ## Web page
 
-Open `http://localhost:8080`. The analyst uploads the proof of address and the RG/CNH as a file (PDF, PNG or JPG up to 5 MB) or pastes the text, and sees the status, the pipeline steps, the data read from each document, the rules met and failed, and the history of recent validations. Notion-style, with automatic dark mode.
+Open `http://localhost:8080`. The analyst uploads the RG or CNH (required) and, optionally, the proof of address, as a file (PDF, PNG or JPG up to 5 MB) or pastes the text, and sees the status, the pipeline steps, the data read from each document, the rules met and failed, and the history of recent validations. Notion-style, with automatic dark mode.
 
 ## Database page
 
@@ -67,7 +67,7 @@ In the dev profile H2 is stored in `data/idp.mv.db`, so records survive restarts
 | `GET` | `/api/banco/exportar` | JSON download of every record, for migration |
 | `POST` | `/api/documentos/{id}/revisao` | Analyst approves or rejects a document in manual review (`decisao` and `motivo`) |
 
-`POST /api/documentos/validar` body (for each document send `conteudoDocumento`, `imagemBase64` or both; `identificacao` is optional):
+`POST /api/documentos/validar` body (for each document send `conteudoDocumento`, `imagemBase64` or both; `identificacao` (RG or CNH) is required and the proof of address, in the root fields, is optional):
 
 ```json
 {
@@ -86,9 +86,19 @@ The `Location` header points to `GET /api/documentos/{id}`. `mimeType` accepts `
 
 ## Rules
 
-Proof of address: readable (at least 20 characters read); name, CPF, address, city and issue date found; valid CPF (check digits); issued within 90 days and not in the future (`app.validacao.prazo-emissao-dias`).
+RG or CNH (required, it is the photo ID that identifies the holder):
 
-With RG or CNH (cross-check): readable; name and CPF found; same name on both documents (accent and case insensitive); same CPF on both; CNH not expired.
+- Readable (at least 20 characters read), name and valid CPF found
+- CNH not expired
+- Without the proof of address, the decision comes from these rules only (`identificacao` alone in the API)
+
+Proof of address (optional, adds the address):
+
+- Readable
+- Name, CPF, address, city and issue date found
+- Valid CPF (check digits)
+- Issued within 90 days and not in the future (`app.validacao.prazo-emissao-dias`)
+- Cross-check: same name on both documents (accent and case insensitive) and same CPF on both
 
 Status:
 

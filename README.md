@@ -46,7 +46,7 @@ A resposta mostra, em `etapas`, qual caminho foi usado em cada uma das 6 etapas.
 
 ## Tela web
 
-Abra `http://localhost:8080`. O analista envia o comprovante e o RG/CNH por arquivo (PDF, PNG ou JPG até 5 MB) ou cola o texto, e vê o status, as etapas do pipeline, os dados extraídos de cada documento, as regras atendidas e as que falharam, além do histórico das últimas validações. No topo, indicadores mostram o total de validações, a taxa de aprovação e quantos documentos estão em revisão ou reprovados. Durante a validação, o pipeline acende etapa por etapa e mostra, em cada uma, se usou a ferramenta real ou o plano B local; o resultado sai num veredito com o placar de regras atendidas e o tempo de decisão. Segue o estilo do Notion (fonte Inter, servida pelo próprio app), com modo escuro automático e atalho `Ctrl + Enter` para validar.
+Abra `http://localhost:8080`. O analista envia o RG ou a CNH (obrigatório) e, se quiser, o comprovante de residência, por arquivo (PDF, PNG ou JPG até 5 MB) ou cola o texto, e vê o status, as etapas do pipeline, os dados extraídos de cada documento, as regras atendidas e as que falharam, além do histórico das últimas validações. No topo, indicadores mostram o total de validações, a taxa de aprovação e quantos documentos estão em revisão ou reprovados. Durante a validação, o pipeline acende etapa por etapa e mostra, em cada uma, se usou a ferramenta real ou o plano B local; o resultado sai num veredito com o placar de regras atendidas e o tempo de decisão. Segue o estilo do Notion (fonte Inter, servida pelo próprio app), com modo escuro automático e atalho `Ctrl + Enter` para validar.
 
 ![Tela de validação](docs/tela-validacao.png)
 
@@ -70,7 +70,7 @@ No perfil dev o H2 é gravado em `data/idp.mv.db`, então os registros continuam
 | `GET` | `/api/banco/exportar` | Download do JSON com todos os registros, para migração |
 | `POST` | `/api/documentos/{id}/revisao` | Analista aprova ou reprova um documento em revisão manual (`decisao` e `motivo`) |
 
-Request de `POST /api/documentos/validar` (em cada documento, envie `conteudoDocumento`, `imagemBase64` ou ambos; `identificacao` é opcional):
+Request de `POST /api/documentos/validar` (em cada documento, envie `conteudoDocumento`, `imagemBase64` ou ambos; `identificacao` (RG ou CNH) é obrigatório e o comprovante, nos campos da raiz, é opcional):
 
 ```json
 {
